@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Abstract cover in blue, lilac, peach and orange">
+  <rect width="1600" height="900" fill="#0d0f14"/>
+  <!-- frame sits inside the central band so wide hero crops keep it whole -->
+  <path d="M250 212 H470 V264 H330 a24 24 0 0 0 -24 24 V352 H250 Z" fill="#99ccff"/>
+  <rect x="250" y="364" width="56" height="104" fill="#cc99cc"/>
+  <rect x="250" y="480" width="56" height="60" fill="#ffcc99"/>
+  <path d="M250 552 H306 V612 a24 24 0 0 0 24 24 H470 V688 H250 Z" fill="#ff9900"/>
+  <rect x="482" y="212" width="520" height="52" fill="#cc99cc"/>
+  <rect x="1014" y="212" width="180" height="52" fill="#ffcc99"/>
+  <rect x="1206" y="212" width="144" height="52" rx="26" fill="#ff9900"/>
+  <rect x="482" y="636" width="260" height="52" fill="#ffcc99"/>
+  <rect x="754" y="636" width="440" height="52" fill="#99ccff"/>
+  <rect x="1206" y="636" width="144" height="52" rx="26" fill="#cc99cc"/>
+  <!-- readout blocks -->
+  <rect x="372" y="312" width="130" height="44" rx="22" fill="#2a2f3a" opacity="1"/>
+  <rect x="514" y="312" width="240" height="44" rx="4" fill="#ffcc99" opacity="0.55"/>
+  <rect x="766" y="312" width="130" height="44" rx="22" fill="#cc99cc" opacity="0.8"/>
+  <rect x="908" y="312" width="180" height="44" rx="4" fill="#99ccff" opacity="0.35"/>
+  <rect x="1100" y="312" width="60" height="44" rx="4" fill="#99ccff" opacity="0.35"/>
+  <rect x="1172" y="312" width="172" height="44" rx="4" fill="#ff9900" opacity="0.35"/>
+  <rect x="372" y="368" width="320" height="44" rx="4" fill="#ff9900" opacity="0.55"/>
+  <rect x="704" y="368" width="90" height="44" rx="22" fill="#2a2f3a" opacity="1"/>
+  <rect x="806" y="368" width="130" height="44" rx="22" fill="#2a2f3a" opacity="1"/>
+  <rect x="948" y="368" width="90" height="44" rx="4" fill="#2a2f3a" opacity="1"/>
+  <rect x="1050" y="368" width="130" height="44" rx="4" fill="#2a2f3a" opacity="1"/>
+  <rect x="1192" y="368" width="130" height="44" rx="22" fill="#2a2f3a" opacity="1"/>
+  <rect x="372" y="424" width="180" height="44" rx="4" fill="#cc99cc" opacity="0.8"/>
+  <rect x="564" y="424" width="180" height="44" rx="4" fill="#2a2f3a" opacity="1"/>
+  <rect x="756" y="424" width="90" height="44" rx="22" fill="#2a2f3a" opacity="1"/>
+  <rect x="858" y="424" width="130" height="44" rx="4" fill="#2a2f3a" opacity="1"/>
+  <rect x="1000" y="424" width="90" height="44" rx="22" fill="#2a2f3a" opacity="1"/>
+  <rect x="1102" y="424" width="60" height="44" rx="4" fill="#ff9900" opacity="0.35"/>
+  <rect x="1174" y="424" width="170" height="44" rx="4" fill="#ffcc99" opacity="0.8"/>
+  <rect x="372" y="480" width="130" height="44" rx="4" fill="#ffcc99" opacity="0.8"/>
+  <rect x="514" y="480" width="180" height="44" rx="22" fill="#2a2f3a" opacity="1"/>
+  <rect x="706" y="480" width="90" height="44" rx="4" fill="#99ccff" opacity="0.8"/>
+  <rect x="808" y="480" width="320" height="44" rx="4" fill="#2a2f3a" opacity="1"/>
+  <rect x="1140" y="480" width="90" height="44" rx="22" fill="#ffcc99" opacity="0.8"/>
+  <rect x="1242" y="480" width="102" height="44" rx="22" fill="#2a2f3a" opacity="1"/>
+  <rect x="372" y="536" width="180" height="44" rx="4" fill="#cc99cc" opacity="0.55"/>
+  <rect x="564" y="536" width="60" height="44" rx="4" fill="#2a2f3a" opacity="1"/>
+  <rect x="636" y="536" width="60" height="44" rx="4" fill="#cc99cc" opacity="0.35"/>
+  <rect x="708" y="536" width="90" height="44" rx="4" fill="#2a2f3a" opacity="1"/>
+  <rect x="810" y="536" width="60" height="44" rx="4" fill="#2a2f3a" opacity="1"/>
+  <rect x="882" y="536" width="180" height="44" rx="22" fill="#2a2f3a" opacity="1"/>
+  <rect x="1074" y="536" width="60" height="44" rx="4" fill="#2a2f3a" opacity="1"/>
+  <rect x="1146" y="536" width="90" height="44" rx="4" fill="#99ccff" opacity="0.35"/>
+  <rect x="1248" y="536" width="96" height="44" rx="4" fill="#cc99cc" opacity="0.55"/>
+</svg>
