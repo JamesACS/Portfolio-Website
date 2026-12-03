@@ -1,0 +1,68 @@
+---
+title: Bridging WhatsApp into Plain with Twilio
+description: Building a custom Support channel with a small middleware service
+date: "2026-12-03"
+category: Coding
+image: /posts/twiliowhatsapp.svg
+tags: ["TypeScript", "Plain", "Twilio", "Webhooks"]
+---
+
+## The idea
+
+One of the things I like most about [Plain](https://www.plain.com/) is that everything the app can do, the API can do too. Which raises a fun question: how much work is it to plug in a channel of your own?
+
+To find out I built a middleware service that connects WhatsApp to Plain using Twilio. Customers message a WhatsApp number, the conversation shows up as a thread in Plain, and chat messages sent from that thread arrive back in WhatsApp.
+
+It's an example rather than a finished product (more on that at the end), and the code is on GitHub: [example-twilio-integration](https://github.com/JamesACS/example-twilio-integration).
+
+## The shape of it
+
+It's a Node.js and TypeScript service that sits in the middle and speaks to both sides. There are four endpoints:
+
+- `POST /webhooks/twilio/inbound` receives WhatsApp messages from Twilio
+- `POST /webhooks/twilio/status` receives delivery updates from Twilio
+- `POST /webhooks/plain` receives events from Plain
+- `POST /api/plain/send` lets you trigger a send directly
+
+Every one of them checks a signature before doing anything else. Twilio requests are validated against the `X-Twilio-Signature` header, and Plain requests against Plain's request signature. Anything that fails gets turned away at the door.
+
+## WhatsApp to Plain
+
+When a message arrives from Twilio the service has three jobs: work out who the customer is, find or create the thread, and write the message into it.
+
+**Who is this?** WhatsApp gives you a phone number and (usually) a profile name. The phone number, in E.164 format, becomes the customer's `externalId` in Plain, and the profile name becomes their name. If there's no profile name the number has to do. An `upsertCustomer` call then either creates the customer or updates the existing one.
+
+**Which thread?** The first message from a number creates a new thread with `createThread`, using the first few words of the message as the title. Every message after that is added to the same thread.
+
+**Write it in.** The message is added with `sendCustomerChat`, so it appears in Plain as a chat message from the customer.
+
+## Plain to WhatsApp
+
+Going the other way is driven by a webhook. When a chat message is sent from a thread in Plain, a `thread.chat_sent` event is delivered to the service. It pulls the text out of the event, reads the destination number from the customer's `externalId` and hands the message to Twilio.
+
+Twilio is also given a status callback URL with every send, so delivery updates come back to the service. To make sense of those, each Twilio message ID is stored against the Plain thread and customer it belongs to.
+
+## The gotchas
+
+A few things worth knowing before you build your own.
+
+**Pick one identifier.** When you create a thread you identify the customer by ID, email address or external ID. Only one of them. The external ID seems the natural choice here, but a lookup by external ID can fail straight after an upsert even though the customer exists. The upsert hands back the customer's ID anyway, so the service uses that.
+
+**Customers who already exist.** The service gives each WhatsApp customer a placeholder email address built from their number. If that email already belongs to a customer, the upsert by external ID fails, so the service retries by email address and attaches the phone number to the existing customer instead.
+
+**Chat, not email.** `replyToThread` is for email. For a channel like this, `sendCustomerChat` is the one you want.
+
+**The 24 hour window.** This one is WhatsApp's rule rather than Plain's or Twilio's. When a customer messages you, a 24 hour window opens in which you can reply with whatever you like. Once it closes, anything you send has to be a pre-approved template. This service only sends free-form text, so a reply to a two day old conversation isn't going to arrive.
+
+**Twilio signs the URL too.** Twilio's signature covers the full public URL of your webhook, not just the body. Behind a tunnel like ngrok the service has no idea what its public address is, so it has to be told (that's what `PUBLIC_BASE_URL` is for). Get it slightly wrong and every request fails validation.
+
+## What it doesn't do (yet)
+
+You've got to be upfront about these things:
+
+- Both lookups (number to thread, and Twilio message to thread) live in memory, so a restart wipes them. A real deployment needs a database behind the same interface.
+- Delivery statuses are received and matched to a thread, but for now they're only logged. Writing them back to the thread is the obvious next step.
+- Media is ignored. The service collects the attachment URLs from Twilio, but only the text makes it into Plain.
+- There's no template support, so no replies outside the 24 hour window.
+
+It runs happily against the Twilio WhatsApp Sandbox, which makes it easy to try without getting a business number approved first. And if you've got a different channel in mind, the pattern is the same: verify what comes in, map their idea of a customer onto yours, and keep a record of which message belongs to which thread.
