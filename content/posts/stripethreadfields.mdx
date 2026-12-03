@@ -1,0 +1,85 @@
+---
+title: Syncing Stripe plans into Plain thread fields
+description: A small webhook service, and the decisions I'd defend in it
+date: "2026-12-03"
+category: Coding
+image: /posts/stripethreadfields.svg
+tags: ["TypeScript", "Plain", "Stripe", "Webhooks"]
+---
+
+## But why?
+
+"What plan is this customer on?" has to be one of the most common questions asked in a Support queue. It's also one of the most annoying to answer if it means opening Stripe in another tab every time a new conversation arrives.
+
+So I built a small service that answers it before anyone has to ask. When a new thread is created in [Plain](https://www.plain.com/), it looks the customer up in Stripe and writes the name of their plan onto the thread.
+
+The code is on GitHub if you'd like to skip straight to it: [threadfieldstripeservice](https://github.com/JamesACS/threadfieldstripeservice).
+
+## Why a thread field?
+
+Plain gives you a couple of ways to get your own data next to a conversation. Customer cards are fetched on demand when somebody opens the thread, which makes them great for a person who is reading. Thread fields are typed data stored on the thread itself, and that means your workflows can read them too.
+
+That was the deciding factor. If the plan lives in a `billing_plan` thread field, a workflow condition can use it to route or prioritise the thread before a human has even looked at it.
+
+## How it works
+
+The whole thing is one Express app with a single webhook endpoint (plus a health check). For every new thread it will:
+
+1. Verify the webhook signature
+2. Pull the thread ID and the customer's email address out of the `thread.thread_created` event
+3. Ask Stripe for that customer's subscriptions and work out a plan name
+4. Check that `billing_plan` exists in Plain as a dropdown, adding the plan name as an option if it isn't there yet
+5. Upsert the field on the thread
+
+It also listens for `thread.thread_field_updated`, purely so it can log a confirmation that the value landed.
+
+## The decisions I'd defend
+
+It's a small service, but most of the lines in it are there to handle things going wrong. These are the choices I'd make again.
+
+### Verify first, then think
+
+Nothing happens until the signature has been checked against the raw request body, using `verifyPlainWebhook` from `@team-plain/webhooks`. No signature, no processing. It also means the service won't start without the webhook secret, which I'd much rather find out on day one than in production.
+
+### Assume every webhook will arrive twice
+
+Webhooks get retried, and "set the billing plan" is not something I want happening three times because of a slow response. So before any work is done, the handler builds an idempotency key (the event ID, falling back to the delivery ID, falling back to a hash of the payload) and tries to claim it.
+
+```ts
+export interface IdempotencyStore {
+  acquire(key: string): Promise<boolean>;
+  release(key: string): Promise<void>;
+  markProcessed(key: string): Promise<void>;
+}
+```
+
+If the key is already claimed or finished, the duplicate gets a polite `200` and nothing else happens.
+
+### Not all failures deserve a retry
+
+If Plain tells me the field doesn't exist, or my API key doesn't have permission, sending the same webhook again isn't going to fix it. Those get logged loudly, marked as processed and answered with a `200`.
+
+If Stripe times out, on the other hand, a retry might well work. Those release the idempotency key and return a `500`, so the next delivery gets a fresh attempt.
+
+### Always write something
+
+If Stripe has no active plan for the email address, the service writes `Free` rather than leaving the field empty. An empty field means every workflow downstream has to handle "unknown". A defined value doesn't.
+
+For the name itself it prefers the Stripe product name, then the price nickname, then the price ID as a last resort. Not pretty, but never blank. It also counts `trialing`, `past_due` and `unpaid` subscriptions as having a plan, because a customer who is behind on an invoice is still very much a customer.
+
+### Let the dropdown grow itself
+
+`billing_plan` is a dropdown in Plain, so Stripe returning a plan that isn't in the list yet would normally make the write fail. Instead the service adds the missing option to the field's schema and carries on. The trade off is that the list of options grows over time and may want a tidy up every so often. I'll take that over a failed write whenever a new pricing tier launches.
+
+## What I wouldn't ship as is
+
+You've got to be upfront about these things, so:
+
+- The idempotency store is in memory. That's fine for one process, but it forgets everything on a restart and won't coordinate across multiple instances. Swap it for Redis or a database before you scale it out.
+- The Stripe pagination is bounded to keep things fast, which means a truly enormous account could in theory be cut short.
+- Everything happens inline in the webhook request. If Stripe gets slow, so do you. A queue would fix that.
+- The only thing connecting Plain to Stripe here is an email address. If your customers pay with a different email to the one they write in from, you'll want a better key.
+
+None of those are hard to change. The Stripe and Plain logic each live in their own module, and the idempotency store sits behind that small interface, so any of them can be swapped without touching the handler.
+
+All in all, about 600 lines of TypeScript to make sure nobody has to ask what plan a customer is on.
