@@ -1,35 +1,30 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { MenuIcon, XIcon } from "lucide-react";
 import { Popover, PopoverButton, PopoverPanel } from "@headlessui/react";
 
 import { ThemeSwitcher } from "./themeSwitcher";
-
-const navLinks = [
-  { href: "/", label: "Home" },
-  { href: "/about", label: "About" },
-  { href: "/resume", label: "Resume" },
-  { href: "/blog", label: "Blog" },
-];
+import { siteConfig, navLinks } from "@/lib/site";
 
 const contactMethods = [
-  { name: "Book a Meeting", href: "https://calendly.com/jamesamey/30min" },
-  { name: "Send an Email", href: "mailto:jamesamey2000@gmail.com" },
+  { name: "Book a Meeting", href: siteConfig.calendly },
+  { name: "Send an Email", href: `mailto:${siteConfig.email}` },
 ];
 
 export function Header() {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+  const handleScroll = useCallback(() => {
+    setIsScrolled(window.scrollY > 20);
   }, []);
+
+  useEffect(() => {
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [handleScroll]);
 
   const toggleMobileMenu = () => setIsMobileOpen(!isMobileOpen);
 
@@ -49,7 +44,7 @@ export function Header() {
             href="/"
             className="text-lg pl-5 font-bold tracking-tight hover:text-colordanger transition-colors"
           >
-            {process.env.NEXT_PUBLIC_SITE_NAME || "James Amey"}
+            {siteConfig.name}
           </Link>
 
           {/* Desktop Navigation */}
@@ -94,6 +89,7 @@ export function Header() {
               onClick={toggleMobileMenu}
               className="p-2 rounded-full hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
               aria-label="Toggle menu"
+              aria-expanded={isMobileOpen}
             >
               {isMobileOpen ? (
                 <XIcon className="h-5 w-5" />

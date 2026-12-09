@@ -1,8 +1,10 @@
-import Image from "next/image";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { allPosts, getPostsByCategory, getAllCategories } from "@/lib/content";
-import { format, parseISO } from "date-fns";
-import { ArrowRightIcon, ChevronLeftIcon, TagIcon } from "lucide-react";
+import { TagIcon } from "lucide-react";
+import { getPostsByCategory, getAllCategories } from "@/lib/content";
+import { tagHref } from "@/lib/format";
+import { PostCard } from "@/components/PostCard";
+import { PageHeader } from "@/components/PageHeader";
 
 interface CategoryPageProps {
   params: Promise<{
@@ -17,20 +19,27 @@ export async function generateStaticParams() {
   }));
 }
 
+export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
+  const { category } = await params;
+  const postCount = getPostsByCategory(category).length;
+
+  return {
+    title: `${category.charAt(0).toUpperCase() + category.slice(1)}`,
+    description: `${postCount} ${postCount === 1 ? "post" : "posts"} in the ${category} category`,
+  };
+}
+
 export default async function CategoryPostsPage({ params }: CategoryPageProps) {
   const { category } = await params;
   const categoryPosts = getPostsByCategory(category);
 
   if (categoryPosts.length === 0) {
     return (
-      <div className="space-y-12">
-        <header className="flex items-center space-x-2">
-          <Link href="/" className="p-2 rounded-full hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
-            <ChevronLeftIcon className="h-5 w-5" />
-          </Link>
-          <h1 className="text-3xl font-bold">No posts found</h1>
-        </header>
-      </div>
+      <PageHeader
+        title="No posts found"
+        backHref="/blog"
+        backLabel="Back to Blog"
+      />
     );
   }
 
@@ -49,25 +58,10 @@ export default async function CategoryPostsPage({ params }: CategoryPageProps) {
 
   return (
     <div className="space-y-8">
-      {/* Header */}
-      <header>
-        <Link 
-          href="/" 
-          className="inline-flex items-center gap-2 text-sm text-neutral-500 hover:text-colordanger transition-colors mb-4"
-        >
-          <ChevronLeftIcon className="h-4 w-4" />
-          Back to Home
-        </Link>
-        
-        <div className="flex items-center gap-3 mb-2">
-          <span className="w-1 h-8 bg-colordanger rounded-full" />
-          <h1 className="text-4xl font-bold capitalize">{category}</h1>
-        </div>
-        
-        <p className="text-neutral-500 dark:text-neutral-400 ml-4">
-          {categoryPosts.length} {categoryPosts.length === 1 ? "post" : "posts"} in this category
-        </p>
-      </header>
+      <PageHeader
+        title={category}
+        description={`${categoryPosts.length} ${categoryPosts.length === 1 ? "post" : "posts"} in this category`}
+      />
 
       {/* Tags filter */}
       {categoryTags.length > 0 && (
@@ -76,7 +70,7 @@ export default async function CategoryPostsPage({ params }: CategoryPageProps) {
           {categoryTags.map((tag) => (
             <Link
               key={tag}
-              href={`/blog/tags/${encodeURIComponent(tag.toLowerCase())}`}
+              href={tagHref(tag)}
               className="text-xs px-3 py-1 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-colordanger hover:text-white transition-colors"
             >
               {tag}
@@ -88,79 +82,14 @@ export default async function CategoryPostsPage({ params }: CategoryPageProps) {
       {/* Bento Grid */}
       <div className="bento-grid">
         {categoryPosts.map((post, index) => (
-          <Link
+          <PostCard
             key={post.slugAsParams}
-            href={post.slug}
-            className={`group relative rounded-xl overflow-hidden glass-card card-hover ${getGridSpan(index, categoryPosts.length)}`}
-          >
-            {/* Background Image */}
-            {post.image && (
-              <div className="absolute inset-0">
-                <Image
-                  src={post.image}
-                  alt={post.title}
-                  fill
-                  className="object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/10" />
-              </div>
-            )}
-
-            {/* Content overlay */}
-            <div className={`relative z-10 p-5 h-full flex flex-col justify-end ${post.image ? "text-white" : ""}`}>
-              {/* Featured badge */}
-              {post.featured && (
-                <span className="absolute top-3 right-3 text-xs px-2 py-1 rounded-full bg-colordanger text-white">
-                  Featured
-                </span>
-              )}
-
-              {/* Tags */}
-              {post.tags.length > 0 && (
-                <div className="flex flex-wrap gap-1 mb-2">
-                  {post.tags.slice(0, 3).map((tag) => (
-                    <span
-                      key={tag}
-                      className={`text-xs px-2 py-0.5 rounded-full ${
-                        post.image
-                          ? "bg-white/20 text-white/90"
-                          : "bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400"
-                      }`}
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              )}
-
-              <h2 className={`font-bold mb-1 group-hover:text-colordanger transition-colors ${
-                index < 3 ? "text-xl" : "text-base"
-              }`}>
-                {post.title}
-              </h2>
-
-              {post.description && index < 3 && (
-                <p className={`text-sm mb-2 line-clamp-2 ${
-                  post.image ? "text-white/80" : "text-neutral-500 dark:text-neutral-400"
-                }`}>
-                  {post.description}
-                </p>
-              )}
-
-              <div className={`flex items-center gap-2 text-xs ${
-                post.image ? "text-white/60" : "text-neutral-400"
-              }`}>
-                <span>{format(parseISO(post.date), "MMM d, yyyy")}</span>
-                <span>•</span>
-                <span>{post.readingTime.text}</span>
-              </div>
-            </div>
-
-            {/* Hover arrow */}
-            <ArrowRightIcon className={`absolute bottom-4 right-4 h-5 w-5 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-300 ${
-              post.image ? "text-white" : "text-colordanger"
-            }`} />
-          </Link>
+            post={post}
+            variant="bento"
+            showTags
+            showFeatured
+            className={getGridSpan(index, categoryPosts.length)}
+          />
         ))}
       </div>
     </div>

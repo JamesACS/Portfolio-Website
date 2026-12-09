@@ -4,13 +4,13 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=26.0.0"
   },
   "scripts": {
     "dev": "velite && next dev",
     "build": "velite && next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint ."
   },
   "dependencies": {
     "@headlessui/react": "^2.2.10",
@@ -19,7 +19,6 @@
     "date-fns": "^4.4.0",
     "lucide-react": "^1.89.0",
     "next": "^16.5.1",
-    "next-sitemap": "^4.2.3",
     "next-themes": "^0.4.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -27,6 +26,7 @@
     "tailwind-merge": "^2.6.2"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
     "@types/node": "^20.14.2",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

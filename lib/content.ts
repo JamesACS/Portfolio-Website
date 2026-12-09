@@ -1,5 +1,6 @@
 // Re-export Velite generated content with proper types
 import { posts, pages } from "#site/content";
+import { sortByDateDesc } from "./format";
 
 export interface ReadingTime {
   text: string;
@@ -35,28 +36,23 @@ export const allPages = pages as Page[];
 
 // Helper functions
 export function getFeaturedPosts(limit = 3): Post[] {
-  return allPosts
-    .filter((post) => post.featured)
-    .sort((a, b) => new Date(b.date).valueOf() - new Date(a.date).valueOf())
-    .slice(0, limit);
+  return sortByDateDesc(allPosts.filter((post) => post.featured)).slice(0, limit);
 }
 
 export function getRecentPosts(limit = 6): Post[] {
-  return allPosts
-    .sort((a, b) => new Date(b.date).valueOf() - new Date(a.date).valueOf())
-    .slice(0, limit);
+  return sortByDateDesc(allPosts).slice(0, limit);
 }
 
 export function getPostsByCategory(category: string): Post[] {
-  return allPosts
-    .filter((post) => post.category.toLowerCase() === category.toLowerCase())
-    .sort((a, b) => new Date(b.date).valueOf() - new Date(a.date).valueOf());
+  return sortByDateDesc(
+    allPosts.filter((post) => post.category.toLowerCase() === category.toLowerCase())
+  );
 }
 
 export function getPostsByTag(tag: string): Post[] {
-  return allPosts
-    .filter((post) => post.tags.some((t) => t.toLowerCase() === tag.toLowerCase()))
-    .sort((a, b) => new Date(b.date).valueOf() - new Date(a.date).valueOf());
+  return sortByDateDesc(
+    allPosts.filter((post) => post.tags.some((t) => t.toLowerCase() === tag.toLowerCase()))
+  );
 }
 
 export function getAllTags(): { tag: string; count: number }[] {

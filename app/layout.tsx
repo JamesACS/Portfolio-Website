@@ -3,6 +3,7 @@ import { Antonio, Montserrat } from "next/font/google";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { ThemeProvider } from "@/components/themeProvider";
+import { siteConfig } from "@/lib/site";
 import "./globals.css";
 
 const antonio = Antonio({ 
@@ -16,8 +17,29 @@ const montserrat = Montserrat({
 });
 
 export const metadata: Metadata = {
-  title: "James Amey | Support Engineer, Developer, Writer",
-  description: "Solving complex problems with technology, building delightful support experiences, and often writing about Star Trek.",
+  metadataBase: new URL(siteConfig.url),
+  title: {
+    default: siteConfig.title,
+    template: `%s | ${siteConfig.name}`,
+  },
+  description: siteConfig.description,
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: siteConfig.url,
+    siteName: siteConfig.name,
+    title: siteConfig.title,
+    description: siteConfig.description,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteConfig.title,
+    description: siteConfig.description,
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({
@@ -27,6 +49,23 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning className={`${antonio.variable} ${montserrat.variable}`}>
+      <head>
+        <noscript>
+          <style
+            dangerouslySetInnerHTML={{
+              __html: `
+                .animate-on-scroll, .animate-on-scroll-left, .animate-on-scroll-right,
+                .animate-on-scroll-scale, .stagger-children > *, .animate-fade-in-up,
+                .resume-layout, .resume-layout h2, .resume-layout > p, .resume-layout .not-prose {
+                  opacity: 1 !important;
+                  transform: none !important;
+                  animation: none !important;
+                }
+              `,
+            }}
+          />
+        </noscript>
+      </head>
       <body className={`${antonio.className} antialiased`}>
         <ThemeProvider 
           attribute="class" 
