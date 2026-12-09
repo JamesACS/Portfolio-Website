@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, ReactNode } from "react";
+import { ReactNode } from "react";
+import { useInView } from "@/lib/useInView";
 
 interface ScrollAnimationProps {
   children: ReactNode;
@@ -10,6 +11,13 @@ interface ScrollAnimationProps {
   threshold?: number;
 }
 
+const animationClasses: Record<string, string> = {
+  "fade-up": "animate-on-scroll",
+  "fade-left": "animate-on-scroll-left",
+  "fade-right": "animate-on-scroll-right",
+  "scale": "animate-on-scroll-scale",
+};
+
 export function ScrollAnimation({
   children,
   className = "",
@@ -17,43 +25,12 @@ export function ScrollAnimation({
   delay = 0,
   threshold = 0.1,
 }: ScrollAnimationProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setTimeout(() => setIsVisible(true), delay);
-          observer.unobserve(entry.target);
-        }
-      },
-      { threshold }
-    );
-
-    const currentRef = ref.current;
-    if (currentRef) {
-      observer.observe(currentRef);
-    }
-
-    return () => {
-      if (currentRef) {
-        observer.unobserve(currentRef);
-      }
-    };
-  }, [delay, threshold]);
-
-  const animationClass = {
-    "fade-up": "animate-on-scroll",
-    "fade-left": "animate-on-scroll-left",
-    "fade-right": "animate-on-scroll-right",
-    "scale": "animate-on-scroll-scale",
-  }[animation];
+  const { ref, isVisible } = useInView({ threshold, delay });
 
   return (
     <div
       ref={ref}
-      className={`${animationClass} ${isVisible ? "is-visible" : ""} ${className}`}
+      className={`${animationClasses[animation]} ${isVisible ? "is-visible" : ""} ${className}`}
     >
       {children}
     </div>
@@ -71,31 +48,7 @@ export function StaggerContainer({
   className = "",
   threshold = 0.1,
 }: StaggerContainerProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-          observer.unobserve(entry.target);
-        }
-      },
-      { threshold }
-    );
-
-    const currentRef = ref.current;
-    if (currentRef) {
-      observer.observe(currentRef);
-    }
-
-    return () => {
-      if (currentRef) {
-        observer.unobserve(currentRef);
-      }
-    };
-  }, [threshold]);
+  const { ref, isVisible } = useInView({ threshold });
 
   return (
     <div
@@ -106,4 +59,3 @@ export function StaggerContainer({
     </div>
   );
 }
-

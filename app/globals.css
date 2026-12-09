@@ -7,11 +7,11 @@
   --background-start-rgb: 250, 250, 252;
   --background-end-rgb: 240, 240, 245;
   
-  /* LCARS-inspired accent colors */
-  --lcars-orange: #ff9900;
-  --lcars-blue: #99ccff;
-  --lcars-purple: #cc99cc;
-  --lcars-peach: #ffcc99;
+  /* LCARS-inspired accent colors (RGB channels for Tailwind alpha support) */
+  --lcars-orange: 255 153 0;
+  --lcars-blue: 153 204 255;
+  --lcars-purple: 204 153 204;
+  --lcars-peach: 255 204 153;
   
   /* Smooth transitions for theme switching */
   --transition-theme: 0.3s ease-in-out;
@@ -68,7 +68,7 @@ body {
   left: 0;
   width: 20px;
   height: 100%;
-  background: var(--lcars-orange);
+  background: rgb(var(--lcars-orange));
   border-radius: 0 0 0 20px;
 }
 
@@ -87,20 +87,20 @@ body {
   height: 4px;
   background: linear-gradient(
     90deg,
-    var(--lcars-orange) 0%,
-    var(--lcars-orange) 20%,
+    rgb(var(--lcars-orange)) 0%,
+    rgb(var(--lcars-orange)) 20%,
     transparent 20%,
     transparent 22%,
-    var(--lcars-blue) 22%,
-    var(--lcars-blue) 45%,
+    rgb(var(--lcars-blue)) 22%,
+    rgb(var(--lcars-blue)) 45%,
     transparent 45%,
     transparent 47%,
-    var(--lcars-purple) 47%,
-    var(--lcars-purple) 70%,
+    rgb(var(--lcars-purple)) 47%,
+    rgb(var(--lcars-purple)) 70%,
     transparent 70%,
     transparent 72%,
-    var(--lcars-peach) 72%,
-    var(--lcars-peach) 100%
+    rgb(var(--lcars-peach)) 72%,
+    rgb(var(--lcars-peach)) 100%
   );
   border-radius: 2px;
   transform-origin: center center;
@@ -119,6 +119,30 @@ body {
 .animate-on-scroll.is-visible {
   opacity: 1;
   transform: translateY(0);
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .animate-on-scroll,
+  .animate-on-scroll-left,
+  .animate-on-scroll-right,
+  .animate-on-scroll-scale,
+  .stagger-children > *,
+  .lcars-bar,
+  .animate-fade-in-up,
+  .resume-layout,
+  .resume-layout h2,
+  .resume-layout > p,
+  .resume-layout .not-prose {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 .animate-on-scroll-left {
@@ -171,15 +195,11 @@ body {
 
 /* Anchor styling */
 .anchor {
-  @apply absolute invisible -ml-5 cursor-pointer w-5;
+  @apply absolute invisible -ml-5 cursor-pointer w-5 no-underline;
 }
 
 .anchor:hover {
   @apply visible no-underline;
-}
-
-.anchor {
-  @apply no-underline;
 }
 
 *:hover > .anchor {
@@ -407,25 +427,14 @@ body {
   animation: fade-in-up 0.5s ease-out forwards;
 }
 
-/* Resume page load animations */
-@keyframes resume-fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
+/* Resume page load animations (reuses fade-in-up keyframes) */
 .resume-layout {
-  animation: resume-fade-in 0.6s ease-out forwards;
+  animation: fade-in-up 0.6s ease-out forwards;
 }
 
 .resume-layout h2 {
   opacity: 0;
-  animation: resume-fade-in 0.5s ease-out forwards;
+  animation: fade-in-up 0.5s ease-out forwards;
   animation-delay: 0.1s;
 }
 
@@ -443,13 +452,13 @@ body {
 
 .resume-layout > p {
   opacity: 0;
-  animation: resume-fade-in 0.5s ease-out forwards;
+  animation: fade-in-up 0.5s ease-out forwards;
   animation-delay: 0.15s;
 }
 
 .resume-layout .not-prose {
   opacity: 0;
-  animation: resume-fade-in 0.5s ease-out forwards;
+  animation: fade-in-up 0.5s ease-out forwards;
   animation-delay: 0.25s;
 }
 

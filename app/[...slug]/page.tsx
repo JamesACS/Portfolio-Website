@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { allPages } from "@/lib/content";
+import { siteConfig } from "@/lib/site";
 import Image from "next/image";
 import Link from "next/link";
 import { Mdx } from "@/mdx-components";
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!page) return {};
 
   return {
-    title: `${page.title} | James Amey`,
+    title: page.title,
     description: page.description,
   };
 }
@@ -80,7 +81,7 @@ export default async function PagePage({ params }: PageProps) {
               </p>
               <div className="flex gap-3">
                 <a
-                  href="https://calendly.com/jamesamey/30min"
+                  href={siteConfig.calendly}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-colordanger text-white text-sm font-medium hover:bg-colordangerbright transition-colors"
@@ -88,7 +89,7 @@ export default async function PagePage({ params }: PageProps) {
                   Book a Call
                 </a>
                 <a
-                  href="mailto:jamesamey2000@gmail.com"
+                  href={`mailto:${siteConfig.email}`}
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-neutral-300 dark:border-neutral-700 text-sm font-medium hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
                 >
                   Email Me
@@ -123,7 +124,7 @@ export default async function PagePage({ params }: PageProps) {
           )}
           <div className="flex flex-wrap gap-3 animate-fade-in-up" style={{ animationDelay: '0.1s' }}>
             <a
-              href="https://calendly.com/jamesamey/30min"
+              href={siteConfig.calendly}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-colordanger text-white text-sm font-medium hover:bg-colordangerbright transition-colors"
@@ -131,7 +132,7 @@ export default async function PagePage({ params }: PageProps) {
               Schedule Interview
             </a>
             <a
-              href="mailto:jamesamey2000@gmail.com"
+              href={`mailto:${siteConfig.email}`}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-neutral-300 dark:border-neutral-700 text-sm font-medium hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
             >
               Contact Me

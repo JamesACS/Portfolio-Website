@@ -1,9 +1,9 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { allPosts } from "@/lib/content";
-import { format, parseISO } from "date-fns";
+import { formatDate, tagHref, categoryHref } from "@/lib/format";
 import { ChevronLeftIcon, CalendarIcon, ClockIcon, TagIcon } from "lucide-react";
 import { ScrollAnimation } from "@/components/scrollAnimation";
 import { Mdx } from "@/mdx-components";
@@ -27,8 +27,15 @@ export async function generateMetadata({ params }: PostProps): Promise<Metadata>
   if (!post) return {};
 
   return {
-    title: `${post.title} | James Amey`,
+    title: post.title,
     description: post.description,
+    openGraph: {
+      title: post.title,
+      description: post.description,
+      type: "article",
+      publishedTime: post.date,
+      tags: post.tags,
+    },
   };
 }
 
@@ -50,7 +57,7 @@ export default async function PostPage({ params }: PostProps) {
     <article>
       {/* Back navigation */}
       <Link
-        href={`/blog/categories/${encodeURIComponent(post.category.toLowerCase())}`}
+        href={categoryHref(post.category)}
         className="inline-flex items-center gap-2 text-sm text-neutral-500 hover:text-colordanger transition-colors mb-8"
       >
         <ChevronLeftIcon className="h-4 w-4" />
@@ -79,7 +86,7 @@ export default async function PostPage({ params }: PostProps) {
         <header className="mb-8">
           {/* Category badge */}
           <Link
-            href={`/blog/categories/${encodeURIComponent(post.category.toLowerCase())}`}
+            href={categoryHref(post.category)}
             className="inline-block text-xs font-medium px-3 py-1 rounded-full bg-colordanger/10 text-colordanger hover:bg-colordanger hover:text-white transition-colors mb-4"
           >
             {post.category}
@@ -101,7 +108,7 @@ export default async function PostPage({ params }: PostProps) {
           <div className="flex flex-wrap items-center gap-4 text-sm text-neutral-500 dark:text-neutral-400">
             <span className="flex items-center gap-1.5">
               <CalendarIcon className="h-4 w-4" />
-              {format(parseISO(post.date), "MMMM d, yyyy")}
+              {formatDate(post.date, "MMMM d, yyyy")}
             </span>
             <span className="flex items-center gap-1.5">
               <ClockIcon className="h-4 w-4" />
@@ -116,7 +123,7 @@ export default async function PostPage({ params }: PostProps) {
               {post.tags.map((tag) => (
                 <Link
                   key={tag}
-                  href={`/blog/tags/${encodeURIComponent(tag.toLowerCase())}`}
+                  href={tagHref(tag)}
                   className="text-xs px-2.5 py-1 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-colordanger hover:text-white transition-colors"
                 >
                   {tag}
@@ -143,7 +150,7 @@ export default async function PostPage({ params }: PostProps) {
         
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <Link
-            href={`/blog/categories/${encodeURIComponent(post.category.toLowerCase())}`}
+            href={categoryHref(post.category)}
             className="inline-flex items-center gap-2 text-sm text-neutral-500 hover:text-colordanger transition-colors"
           >
             <ChevronLeftIcon className="h-4 w-4" />

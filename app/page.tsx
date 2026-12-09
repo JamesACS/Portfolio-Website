@@ -1,17 +1,17 @@
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowRightIcon, CodeIcon, WrenchIcon, PenToolIcon, BookOpenIcon } from "lucide-react";
 import { getFeaturedPosts, getAllCategories } from "@/lib/content";
+import { siteConfig } from "@/lib/site";
 import TestimonialsSlider from "@/components/testimonialsSlider";
 import { ScrollAnimation, StaggerContainer } from "@/components/scrollAnimation";
-import { format, parseISO } from "date-fns";
+import { PostCard } from "@/components/PostCard";
 
 // LCARS color flow: Orange → Blue → Lilac → Peach
 const lcarsColors = [
-  { color: "text-[#ff9900]", bgColor: "bg-[#ff9900]/10 dark:bg-[#ff9900]/20", hoverBg: "group-hover:text-[#ff9900]", gradient: "from-[#ff9900]/10" },
-  { color: "text-[#99ccff]", bgColor: "bg-[#99ccff]/10 dark:bg-[#99ccff]/20", hoverBg: "group-hover:text-[#99ccff]", gradient: "from-[#99ccff]/10" },
-  { color: "text-[#cc99cc]", bgColor: "bg-[#cc99cc]/10 dark:bg-[#cc99cc]/20", hoverBg: "group-hover:text-[#cc99cc]", gradient: "from-[#cc99cc]/10" },
-  { color: "text-[#ffcc99]", bgColor: "bg-[#ffcc99]/10 dark:bg-[#ffcc99]/20", hoverBg: "group-hover:text-[#ffcc99]", gradient: "from-[#ffcc99]/10" },
+  { text: "text-lcars-orange", hoverText: "group-hover:text-lcars-orange", bg: "bg-lcars-orange/10 dark:bg-lcars-orange/20", gradient: "from-lcars-orange/10" },
+  { text: "text-lcars-blue", hoverText: "group-hover:text-lcars-blue", bg: "bg-lcars-blue/10 dark:bg-lcars-blue/20", gradient: "from-lcars-blue/10" },
+  { text: "text-lcars-lilac", hoverText: "group-hover:text-lcars-lilac", bg: "bg-lcars-lilac/10 dark:bg-lcars-lilac/20", gradient: "from-lcars-lilac/10" },
+  { text: "text-lcars-peach", hoverText: "group-hover:text-lcars-peach", bg: "bg-lcars-peach/10 dark:bg-lcars-peach/20", gradient: "from-lcars-peach/10" },
 ];
 
 const categoryIcons: Record<string, React.ReactNode> = {
@@ -41,7 +41,7 @@ export default function Home() {
         <ScrollAnimation animation="fade-up">
           <div className="text-center">
             <h1 className="text-5xl md:text-7xl font-bold pb-10 mb-0 bg-gradient-to-r from-neutral-900 via-neutral-700 to-neutral-900 dark:from-white dark:via-neutral-300 dark:to-white bg-clip-text text-transparent leading-none">
-              James Amey
+              {siteConfig.name}
             </h1>
             <p className="text-xl md:text-2xl text-neutral-600 dark:text-neutral-400 mb-2 -mt-1">
               Support Engineer • Developer • Writer
@@ -54,14 +54,13 @@ export default function Home() {
             <div className="flex flex-wrap justify-center gap-4 mb-10">
               <Link
                 href="/about"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#ff9900] text-white font-medium hover:bg-[#ffaa22] transition-all duration-300 shadow-lg shadow-[#ff9900]/25 hover:shadow-[#ff9900]/40 hover:-translate-y-0.5"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-lcars-orange text-white font-medium hover:bg-lcars-orange/90 transition-all duration-300 shadow-lg shadow-lcars-orange/25 hover:shadow-lcars-orange/40 hover:-translate-y-0.5"
               >
                 About Me
-               
               </Link>
               <Link
                 href="/resume"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#99ccff] text-black font-medium hover:bg-[#aaddff] transition-all duration-300 shadow-lg shadow-[#99ccff]/25 hover:shadow-[#99ccff]/40 hover:-translate-y-0.5"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-lcars-blue text-black font-medium hover:bg-lcars-blue/90 transition-all duration-300 shadow-lg shadow-lcars-blue/25 hover:shadow-lcars-blue/40 hover:-translate-y-0.5"
               >
                 View Resume
               </Link>
@@ -76,7 +75,7 @@ export default function Home() {
       <section className="mb-16">
         <ScrollAnimation animation="fade-up">
           <h2 className="text-2xl font-bold mb-8 text-center flex items-center justify-center gap-3">
-            <span className="w-1 h-6 bg-[#cc99cc] rounded-full" />
+            <span className="w-1 h-6 bg-lcars-lilac rounded-full" />
             What People Say
           </h2>
         </ScrollAnimation>
@@ -90,14 +89,13 @@ export default function Home() {
       <section className="mb-16">
         <ScrollAnimation animation="fade-up">
           <h2 className="text-2xl font-bold mb-6 flex items-center gap-3">
-            <span className="w-1 h-6 bg-[#ff9900] rounded-full" />
+            <span className="w-1 h-6 bg-lcars-orange rounded-full" />
             Explore
           </h2>
         </ScrollAnimation>
 
         <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {categories.map(({ category, count }, index) => {
-            // Assign color based on position (left to right: orange, blue, lilac, peach)
             const colorConfig = lcarsColors[index % lcarsColors.length];
             const icon = categoryIcons[category] || <BookOpenIcon className="h-6 w-6" />;
             const description = categoryDescriptions[category] || `${count} posts`;
@@ -111,11 +109,11 @@ export default function Home() {
                 <div className={`absolute top-0 right-0 w-20 h-20 bg-gradient-to-br ${colorConfig.gradient} to-transparent rounded-bl-full`} />
                 
                 <div className="relative z-10">
-                  <div className={`w-12 h-12 rounded-lg ${colorConfig.bgColor} flex items-center justify-center ${colorConfig.color} mb-4 group-hover:scale-110 transition-transform duration-300`}>
+                  <div className={`w-12 h-12 rounded-lg ${colorConfig.bg} flex items-center justify-center ${colorConfig.text} mb-4 group-hover:scale-110 transition-transform duration-300`}>
                     {icon}
                   </div>
                   
-                  <h3 className={`text-lg font-semibold capitalize mb-1 ${colorConfig.hoverBg} transition-colors`}>
+                  <h3 className={`text-lg font-semibold capitalize mb-1 ${colorConfig.hoverText} transition-colors`}>
                     {category}
                   </h3>
                   <p className="text-sm text-neutral-500 dark:text-neutral-400 mb-3">
@@ -126,7 +124,7 @@ export default function Home() {
                   </span>
                 </div>
                 
-                <ArrowRightIcon className={`absolute bottom-4 right-4 h-5 w-5 text-neutral-300 dark:text-neutral-600 ${colorConfig.hoverBg} group-hover:translate-x-1 transition-all duration-300`} />
+                <ArrowRightIcon className={`absolute bottom-4 right-4 h-5 w-5 text-neutral-300 dark:text-neutral-600 ${colorConfig.hoverText} group-hover:translate-x-1 transition-all duration-300`} />
               </Link>
             );
           })}
@@ -139,12 +137,12 @@ export default function Home() {
           <ScrollAnimation animation="fade-up">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-2xl font-bold flex items-center gap-3">
-                <span className="w-1 h-6 bg-[#99ccff] rounded-full" />
+                <span className="w-1 h-6 bg-lcars-blue rounded-full" />
                 Featured Projects
               </h2>
               <Link
                 href="/blog"
-                className="text-sm text-neutral-500 hover:text-[#ff9900] transition-colors flex items-center gap-1"
+                className="text-sm text-neutral-500 hover:text-lcars-orange transition-colors flex items-center gap-1"
               >
                 View all
                 <ArrowRightIcon className="h-4 w-4" />
@@ -155,39 +153,7 @@ export default function Home() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {featuredPosts.map((post, index) => (
               <ScrollAnimation key={post.slugAsParams} animation="fade-up" delay={index * 100}>
-                <Link href={post.slug} className="group block">
-                  <article className="rounded-xl overflow-hidden glass-card card-hover h-full">
-                    {post.image && (
-                      <div className="relative h-40 overflow-hidden">
-                        <Image
-                          src={post.image}
-                          alt={post.title}
-                          fill
-                          className="object-cover group-hover:scale-105 transition-transform duration-500"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-                        <span className="absolute bottom-2 left-2 text-xs text-white/80 bg-black/30 px-2 py-1 rounded-full backdrop-blur-sm">
-                          {post.category}
-                        </span>
-                      </div>
-                    )}
-                    <div className="p-4">
-                      <h3 className="font-semibold mb-2 group-hover:text-[#ff9900] transition-colors line-clamp-2">
-                        {post.title}
-                      </h3>
-                      {post.description && (
-                        <p className="text-sm text-neutral-500 dark:text-neutral-400 line-clamp-2 mb-3">
-                          {post.description}
-                        </p>
-                      )}
-                      <div className="flex items-center gap-2 text-xs text-neutral-400">
-                        <span>{format(parseISO(post.date), "MMM d, yyyy")}</span>
-                        <span>•</span>
-                        <span>{post.readingTime.text}</span>
-                      </div>
-                    </div>
-                  </article>
-                </Link>
+                <PostCard post={post} />
               </ScrollAnimation>
             ))}
           </div>
@@ -204,17 +170,17 @@ export default function Home() {
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <a
-              href="https://calendly.com/jamesamey/30min"
+              href={siteConfig.calendly}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#ff9900] text-white font-medium hover:bg-[#ffaa22] transition-all duration-300"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-lcars-orange text-white font-medium hover:bg-lcars-orange/90 transition-all duration-300"
             >
               Book 30 Minutes
             </a>
             <a
-              href="mailto:jamesamey2000@gmail.com"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#99ccff] text-black font-medium hover:bg-[#aaddff] transition-all duration-300 shadow-lg shadow-[#99ccff]/25 hover:shadow-[#99ccff]/40 hover:-translate-y-0.5"
-              >
+              href={`mailto:${siteConfig.email}`}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-lcars-blue text-black font-medium hover:bg-lcars-blue/90 transition-all duration-300 shadow-lg shadow-lcars-blue/25 hover:shadow-lcars-blue/40 hover:-translate-y-0.5"
+            >
               Send Email
             </a>
           </div>

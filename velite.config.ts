@@ -16,16 +16,23 @@ const posts = defineCollection({
       featured: s.boolean().default(false),
       tags: s.array(s.string()).default([]),
       body: s.mdx(),
+      raw: s.raw(),
       path: s.path(),
     })
     .transform((data) => {
       const slugAsParams = data.path.replace(/^posts\//, "");
       
-      // Compute reading time from body length
+      // Compute reading time from the raw markdown body (not compiled code)
       const wordsPerMinute = 200;
-      const bodyLength = data.body.length;
-      const estimatedWords = Math.floor(bodyLength / 6);
-      const minutes = Math.max(1, Math.ceil(estimatedWords / wordsPerMinute));
+      const textContent = (data.raw || "")
+        .replace(/```[\s\S]*?```/g, " ") // Remove code blocks
+        .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1") // Strip links/images, keep text
+        .replace(/[#>*_`~-]/g, " ") // Remove markdown syntax
+        .replace(/\s+/g, " ")
+        .trim();
+      
+      const wordCount = textContent.split(/\s+/).filter((w) => w.length > 0).length;
+      const minutes = Math.max(1, Math.ceil(wordCount / wordsPerMinute));
 
       return {
         title: data.title,
@@ -41,7 +48,7 @@ const posts = defineCollection({
         readingTime: {
           text: `${minutes} min read`,
           minutes,
-          words: estimatedWords,
+          words: wordCount,
         },
       };
     }),

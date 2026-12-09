@@ -1,15 +1,10 @@
 import NextImage, { ImageProps } from "next/image";
 import * as runtime from "react/jsx-runtime";
+import { cache } from "react";
 
 // Custom Image component that handles the fill prop correctly
-function Image(props: Omit<ImageProps, "fill"> & { fill?: boolean }) {
-  const { fill, ...rest } = props;
-  
-  if (fill) {
-    return <NextImage {...rest} fill />;
-  }
-  
-  return <NextImage {...rest} />;
+function Image(props: ImageProps) {
+  return <NextImage {...props} />;
 }
 
 // Custom img component for standard HTML img tags in MDX
@@ -28,17 +23,17 @@ const sharedComponents = {
   img,
 };
 
-// Parse MDX code and return React component
-const useMDXComponent = (code: string) => {
+// Cache compiled MDX components per code string to avoid re-parsing on every render
+const compileMDX = cache((code: string) => {
   const fn = new Function(code);
   return fn({ ...runtime }).default;
-};
+});
 
 interface MdxProps {
   code: string;
 }
 
 export function Mdx({ code }: MdxProps) {
-  const Component = useMDXComponent(code);
+  const Component = compileMDX(code);
   return <Component components={sharedComponents} />;
 }
