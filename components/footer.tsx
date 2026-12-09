@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { LinkedinIcon, TwitterIcon, MailIcon } from "lucide-react";
+import { FaLinkedin, FaEnvelope } from "react-icons/fa";
+import BlueskyIcon from "@/components/BlueskyIcon";
 
 const footerLinks = [
   { href: "/", label: "Home" },
@@ -11,17 +12,17 @@ const footerLinks = [
 const socialLinks = [
   {
     href: "https://www.linkedin.com/in/james-r-a-amey/",
-    icon: LinkedinIcon,
+    icon: FaLinkedin,
     label: "LinkedIn",
   },
   {
     href: "https://bsky.app/profile/jamesamey.bsky.social",
-    icon: TwitterIcon,
+    icon: BlueskyIcon,
     label: "Bluesky",
   },
   {
     href: "mailto:jamesamey2000@gmail.com",
-    icon: MailIcon,
+    icon: FaEnvelope,
     label: "Email",
   },
 ];
