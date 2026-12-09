@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import Image, { StaticImageData } from "next/image";
-import { Linkedin } from "lucide-react";
+import { FaLinkedin } from "react-icons/fa";
 
 import TestimonialImg01 from "@/public/testimonials/ives.png";
 import TestimonialImg02 from "@/public/testimonials/necoline.png";
@@ -269,7 +269,7 @@ export default function TestimonialsSlider() {
               aria-label="LinkedIn"
               className="px-4 text-gray-500 hover:text-blue-500"
             >
-              <Linkedin className="h-4 w-4 fill-current inline-block align-middle" />
+              <FaLinkedin className="h-4 w-4 fill-current inline-block align-middle" />
             </a>
           </button>
         ))}
