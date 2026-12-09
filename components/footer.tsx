@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { FaLinkedin, FaBluesky, FaEnvelope } from "react-icons/fa";
+import { FaLinkedin, FaEnvelope } from "react-icons/fa";
+import BlueskyIcon from "@/components/BlueskyIcon";
 
 const footerLinks = [
   { href: "/", label: "Home" },
@@ -16,7 +17,7 @@ const socialLinks = [
   },
   {
     href: "https://bsky.app/profile/jamesamey.bsky.social",
-    icon: FaBluesky,
+    icon: BlueskyIcon,
     label: "Bluesky",
   },
   {
