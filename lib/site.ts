@@ -1,7 +1,7 @@
 // Centralized site configuration
 export const siteConfig = {
   name: process.env.NEXT_PUBLIC_SITE_NAME || "James Amey",
-  title: "James Amey | Support Engineer, Developer, Writer",
+  title: "James Amey | Solutions, Support, Product",
   description:
     "Solving complex problems with technology, building delightful support experiences, and often writing about Star Trek.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://jamesamey.com",

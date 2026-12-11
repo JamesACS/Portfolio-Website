@@ -86,15 +86,15 @@ export default function Home() {
       </section>
 
       {/* Categories Bento Grid */}
-      <section className="mb-16">
+      {/* <section className="mb-16">
         <ScrollAnimation animation="fade-up">
           <h2 className="text-2xl font-bold mb-6 flex items-center gap-3">
             <span className="w-1 h-6 bg-lcars-orange rounded-full" />
             Explore
           </h2>
-        </ScrollAnimation>
+        </ScrollAnimation> */}
 
-        <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {categories.map(({ category, count }, index) => {
             const colorConfig = lcarsColors[index % lcarsColors.length];
             const icon = categoryIcons[category] || <BookOpenIcon className="h-6 w-6" />;
@@ -129,10 +129,10 @@ export default function Home() {
             );
           })}
         </StaggerContainer>
-      </section>
+      </section> */}
 
       {/* Featured Projects */}
-      {featuredPosts.length > 0 && (
+      {/* {featuredPosts.length > 0 && (
         <section className="mb-16">
           <ScrollAnimation animation="fade-up">
             <div className="flex items-center justify-between mb-6">
@@ -148,9 +148,9 @@ export default function Home() {
                 <ArrowRightIcon className="h-4 w-4" />
               </Link>
             </div>
-          </ScrollAnimation>
+          </ScrollAnimation> */}
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {featuredPosts.map((post, index) => (
               <ScrollAnimation key={post.slugAsParams} animation="fade-up" delay={index * 100}>
                 <PostCard post={post} />
@@ -158,10 +158,10 @@ export default function Home() {
             ))}
           </div>
         </section>
-      )}
+      )} */}
 
       {/* CTA Section */}
-      <ScrollAnimation animation="fade-up">
+      {/* <ScrollAnimation animation="fade-up">
         <section className="text-center py-12 px-6 rounded-2xl glass-card">
           <div className="lcars-bar mb-6" />
           <h2 className="text-2xl font-bold mb-3">Let&apos;s Talk</h2>
@@ -186,7 +186,7 @@ export default function Home() {
           </div>
           <div className="lcars-bar mt-6" />
         </section>
-      </ScrollAnimation>
+      </ScrollAnimation> */}
     </main>
   );
 }
