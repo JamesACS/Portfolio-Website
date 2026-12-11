@@ -19,7 +19,7 @@ export function Footer() {
             {siteConfig.name}
           </Link>
           <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-2">
-            Support Engineer • Developer • Writer
+            Solutions • Support • Product
           </p>
         </div>
 

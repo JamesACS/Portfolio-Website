@@ -21,7 +21,7 @@ export async function GET() {
   lines.push(`> ${siteConfig.description}`);
   lines.push("");
   lines.push(
-    `${siteConfig.name} is a Support Engineer, Developer, and Writer. This site contains ${posts.length} articles spanning support engineering, software development, Star Trek reviews, interviews, and personal projects.`
+    `${siteConfig.name} is a Solutions Engineer, Support Expert, and Developer. This site contains ${posts.length} articles spanning support engineering, software development, Star Trek reviews, interviews, and personal projects.`
   );
   lines.push("");
 
